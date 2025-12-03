@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioAnalizador - Reportes y Logs</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                <span style="font-size: 2rem; color: #fff; margin-right: 5px;">
+                    <i class="fas fa-crown"></i>
+                </span>
+                <h2>ADMIN</h2>
+            </div>
+            <small>Control Total del Sistema</small>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="admin.html"><i class="fas fa-tachometer-alt"></i> Panel General</a></li>
+            <li><a href="gestion_zonas.html"><i class="fas fa-map-marker-alt"></i> Gestión de Zonas</a></li>
+            <li><a href="gestion_sensores.html"><i class="fas fa-cogs"></i> Gestión de Sensores</a></li>
+            <li><a href="gestion_usuarios.html"><i class="fas fa-users"></i> Gestión de Usuarios</a></li>
+            <li><a href="reportes.html" class="active"><i class="fas fa-chart-bar"></i> Reportes y Logs</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <a href="login.html" class="btn-logout" style="text-align: center; color: white;">
+                Cerrar Sesión <i class="fas fa-sign-out-alt"></i>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <h1>Reportes Detallados y Análisis</h1>
+
+        <!-- Filtros -->
+        <div class="filter-controls">
+            <label for="reporte-zona">Zona:</label>
+            <select id="reporte-zona">
+                <option value="all">Todas las Zonas</option>
+                <option value="Z001">Laboratorio Central</option>
+                <option value="Z002">Almacén Químicos</option>
+                <option value="Z003">Oficina Central</option>
+            </select>
+
+            <label for="fecha-inicio">Desde:</label>
+            <input type="date" id="fecha-inicio" value="2025-11-01">
+
+            <label for="fecha-fin">Hasta:</label>
+            <input type="date" id="fecha-fin" value="2025-11-30">
+
+            <button id="btn-generar" class="btn-primary" style="margin-left: auto;">
+                <i class="fas fa-search"></i> Generar
+            </button>
+            <button class="btn-secondary">
+                <i class="fas fa-file-download"></i> Exportar CSV
+            </button>
+        </div>
+
+        <!-- Tarjetas resumen -->
+        <div class="grid-3">
+            <div class="card data-card" style="border-left: 5px solid var(--color-success);">
+                <i class="fas fa-check-circle fa-2x" style="color:var(--color-success);"></i>
+                <div class="value">99.8%</div>
+                <div class="label">Uptime Sensores</div>
+            </div>
+            <div class="card data-card" style="border-left: 5px solid var(--color-warning);">
+                <i class="fas fa-fire-alt fa-2x" style="color:var(--color-warning);"></i>
+                <div class="value">15</div>
+                <div class="label">Picos de Temperatura (Último Mes)</div>
+            </div>
+            <div class="card data-card" style="border-left: 5px solid var(--color-danger);">
+                <i class="fas fa-cloud-exclamation fa-2x" style="color:var(--color-danger);"></i>
+                <div class="value">0.1 ppm</div>
+                <div class="label">Promedio de Contaminantes (Global)</div>
+            </div>
+        </div>
+
+        <!-- Gráfico comparativo -->
+        <div class="card">
+            <div class="card-header">
+                Gráfico Comparativo de Variables Ambientales
+                <span id="chart-range-label" style="font-weight: normal; font-size: 0.9rem; opacity: 0.7;"></span>
+            </div>
+            <div class="chart-container" style="height: 320px;">
+                <canvas id="chartComparativo"></canvas>
+            </div>
+        </div>
+
+        <!-- Tres gráficos por sensor -->
+        <div class="card" style="margin-top: 20px;">
+            <div class="card-header" style="display:flex; align-items:center; justify-content:space-between;">
+                <span>Tendencias por Sensor</span>
+                <div style="display:flex; align-items:center; gap:8px; font-size:0.9rem;">
+                    <span>Ver por:</span>
+                    <select id="sensor-view-scale" class="form-select"
+                            style="padding:4px 8px; border-radius:6px; border:1px solid #d0d7e2;">
+                        <option value="hora">Hora</option>
+                        <option value="dia">Día</option>
+                        <option value="semana">Semana</option>
+                        <option value="mes">Mes</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+                <div class="mini-chart-card">
+                    <h3 style="margin-bottom: 10px;">Temperatura</h3>
+                    <div class="chart-container" style="height: 220px;">
+                        <canvas id="chartTemp"></canvas>
+                    </div>
+                </div>
+                <div class="mini-chart-card">
+                    <h3 style="margin-bottom: 10px;">Humedad</h3>
+                    <div class="chart-container" style="height: 220px;">
+                        <canvas id="chartHumedad"></canvas>
+                    </div>
+                </div>
+                <div class="mini-chart-card">
+                    <h3 style="margin-bottom: 10px;">Calidad del Aire</h3>
+                    <div class="chart-container" style="height: 220px;">
+                        <canvas id="chartAire"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla detalle -->
+        <div class="card" style="margin-top: 20px;">
+            <div class="card-header">Detalle de Mediciones Filtradas</div>
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Fecha/Hora</th>
+                    <th>Zona</th>
+                    <th>Sensor</th>
+                    <th>Variable</th>
+                    <th>Valor</th>
+                    <th>Estado</th>
+                </tr>
+                </thead>
+                <tbody id="tabla-mediciones-body">
+                <!-- Se llenará dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Estilos por tipo de variable
+    const datasetStyles = {
+        temp: {
+            label: 'Temperatura (°C)',
+            color: 'rgba(255, 99, 132, 1)',
+            bg: 'rgba(255, 99, 132, 0.15)'
+        },
+        humedad: {
+            label: 'Humedad Relativa (%)',
+            color: 'rgba(54, 162, 235, 1)',
+            bg: 'rgba(54, 162, 235, 0.15)'
+        },
+        aire: {
+            label: 'Calidad del Aire (ppm)',
+            color: 'rgba(255, 159, 64, 1)',
+            bg: 'rgba(255, 159, 64, 0.15)'
+        }
+    };
+
+    // Datos de ejemplo (simulan registros de BD)
+    const mediciones = [
+        {
+            fecha: '2025-11-25', hora: '13:00',
+            zonaId: 'Z001', zonaNombre: 'Laboratorio Central',
+            tipo: 'temp', sensor: 'T-001', valor: 26.5, unidad: '°C',
+            estado: 'Normal'
+        },
+        {
+            fecha: '2025-11-25', hora: '13:30',
+            zonaId: 'Z001', zonaNombre: 'Laboratorio Central',
+            tipo: 'temp', sensor: 'T-001', valor: 27.4, unidad: '°C',
+            estado: 'Normal'
+        },
+        {
+            fecha: '2025-11-25', hora: '14:00',
+            zonaId: 'Z001', zonaNombre: 'Laboratorio Central',
+            tipo: 'temp', sensor: 'T-001', valor: 28.5, unidad: '°C',
+            estado: 'Alto'
+        },
+        {
+            fecha: '2025-11-25', hora: '13:45',
+            zonaId: 'Z002', zonaNombre: 'Almacén Químicos',
+            tipo: 'humedad', sensor: 'H-002', valor: 55, unidad: '%',
+            estado: 'Normal'
+        },
+        {
+            fecha: '2025-11-25', hora: '13:15',
+            zonaId: 'Z002', zonaNombre: 'Almacén Químicos',
+            tipo: 'humedad', sensor: 'H-002', valor: 52, unidad: '%',
+            estado: 'Normal'
+        },
+        {
+            fecha: '2025-11-25', hora: '13:30',
+            zonaId: 'Z002', zonaNombre: 'Almacén Químicos',
+            tipo: 'humedad', sensor: 'H-002', valor: 48, unidad: '%',
+            estado: 'Normal'
+        },
+        {
+            fecha: '2025-11-25', hora: '13:30',
+            zonaId: 'Z003', zonaNombre: 'Oficina Central',
+            tipo: 'aire', sensor: 'A-003', valor: 12, unidad: 'ppm',
+            estado: 'Normal'
+        },
+        {
+            fecha: '2025-11-26', hora: '09:00',
+            zonaId: 'Z003', zonaNombre: 'Oficina Central',
+            tipo: 'aire', sensor: 'A-003', valor: 9, unidad: 'ppm',
+            estado: 'Normal'
+        },
+        {
+            fecha: '2025-11-26', hora: '09:30',
+            zonaId: 'Z001', zonaNombre: 'Laboratorio Central',
+            tipo: 'temp', sensor: 'T-001', valor: 25.0, unidad: '°C',
+            estado: 'Normal'
+        }
+    ];
+
+    const zonaSelect       = document.getElementById('reporte-zona');
+    const fechaInicioInp   = document.getElementById('fecha-inicio');
+    const fechaFinInp      = document.getElementById('fecha-fin');
+    const btnGenerar       = document.getElementById('btn-generar');
+    const rangeLabel       = document.getElementById('chart-range-label');
+    const tablaBody        = document.getElementById('tabla-mediciones-body');
+    const viewScaleSelect  = document.getElementById('sensor-view-scale');
+
+    const ctxComparativo = document.getElementById('chartComparativo').getContext('2d');
+    const ctxTemp        = document.getElementById('chartTemp').getContext('2d');
+    const ctxHumedad     = document.getElementById('chartHumedad').getContext('2d');
+    const ctxAire        = document.getElementById('chartAire').getContext('2d');
+
+    let chartComparativo = null;
+    let chartTemp        = null;
+    let chartHumedad     = null;
+    let chartAire        = null;
+
+    // Utilidad: convertir 'YYYY-MM-DD' a Date
+    function parseFecha(fechaStr) {
+        const [year, month, day] = fechaStr.split('-').map(Number);
+        return new Date(year, month - 1, day);
+    }
+
+    // Obtener clave de semana ISO
+    function getWeekKey(fechaStr) {
+        const [y, m, d] = fechaStr.split('-').map(Number);
+        const date = new Date(Date.UTC(y, m - 1, d));
+        const dayNum = date.getUTCDay() || 7;
+        date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+        const year = date.getUTCFullYear();
+        const yearStart = new Date(Date.UTC(year, 0, 1));
+        const weekNo = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+        const key = `${year}-W${String(weekNo).padStart(2, '0')}`;
+        const label = `Sem ${String(weekNo).padStart(2, '0')} - ${year}`;
+        const sortKey = new Date(Date.UTC(year, 0, 1 + (weekNo - 1) * 7)).getTime();
+        return { key, label, sortKey };
+    }
+
+    // Filtrar mediciones según zona y fechas
+    function filtrarMediciones() {
+        const zonaSeleccionada  = zonaSelect.value;
+        const inicioStr         = fechaInicioInp.value;
+        const finStr            = fechaFinInp.value;
+
+        let fechaInicio = inicioStr ? parseFecha(inicioStr) : null;
+        let fechaFin    = finStr ? parseFecha(finStr) : null;
+
+        return mediciones.filter(m => {
+            if (zonaSeleccionada !== 'all' && m.zonaId !== zonaSeleccionada) {
+                return false;
+            }
+            const fechaM = parseFecha(m.fecha);
+            if (fechaInicio && fechaM < fechaInicio) return false;
+            if (fechaFin && fechaM > fechaFin)       return false;
+
+            return true;
+        }).sort((a, b) => {
+            const dA = new Date(a.fecha + 'T' + a.hora);
+            const dB = new Date(b.fecha + 'T' + b.hora);
+            return dA - dB;
+        });
+    }
+
+    // Construir labels (Fecha/Hora únicas en orden) para el comparativo
+    function construirLabels(medsFiltradas) {
+        const set = new Set();
+        medsFiltradas.forEach(m => {
+            set.add(m.fecha + ' ' + m.hora);
+        });
+        return Array.from(set);
+    }
+
+    // Crear dataset alineado a labelsGlobal para comparativo
+    function crearDatasetPorTipo(medsFiltradas, labels, tipoVar) {
+        const estilo = datasetStyles[tipoVar];
+        if (!estilo) return null;
+
+        const data = labels.map(label => {
+            const [f, h] = label.split(' ');
+            const m = medsFiltradas.find(
+                item => item.tipo === tipoVar && item.fecha === f && item.hora === h
+            );
+            return m ? m.valor : null;
+        });
+
+        const tieneDatos = data.some(v => v !== null);
+        if (!tieneDatos) return null;
+
+        return {
+            label: estilo.label,
+            data: data,
+            borderColor: estilo.color,
+            backgroundColor: estilo.bg,
+            borderWidth: 2,
+            tension: 0.3,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            fill: true,
+            spanGaps: true
+        };
+    }
+
+    function actualizarRangoTexto() {
+        const ini = fechaInicioInp.value;
+        const fin = fechaFinInp.value;
+
+        if (!ini && !fin) {
+            rangeLabel.textContent = '';
+            return;
+        }
+
+        let texto = ' | Rango: ';
+        if (ini) texto += 'desde ' + ini;
+        if (fin) texto += (ini ? ' ' : '') + 'hasta ' + fin;
+        rangeLabel.textContent = texto;
+    }
+
+    // Renderizar tabla detalle
+    function renderTabla(medsFiltradas) {
+        tablaBody.innerHTML = '';
+
+        if (medsFiltradas.length === 0) {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 6;
+            td.style.textAlign = 'center';
+            td.textContent = 'No hay mediciones para los filtros seleccionados.';
+            tr.appendChild(td);
+            tablaBody.appendChild(tr);
+            return;
+        }
+
+        medsFiltradas.forEach(m => {
+            const tr = document.createElement('tr');
+
+            const tdFecha = document.createElement('td');
+            tdFecha.textContent = m.fecha + ' ' + m.hora;
+
+            const tdZona = document.createElement('td');
+            tdZona.textContent = m.zonaNombre;
+
+            const tdSensor = document.createElement('td');
+            tdSensor.textContent = m.sensor;
+
+            const tdVar = document.createElement('td');
+            tdVar.textContent = datasetStyles[m.tipo].label.split(' (')[0];
+
+            const tdValor = document.createElement('td');
+            tdValor.textContent = m.valor + ' ' + (m.unidad || '');
+
+            const tdEstado = document.createElement('td');
+            tdEstado.textContent = m.estado;
+            if (m.estado === 'Alto') {
+                tdEstado.style.color = 'var(--color-warning)';
+            } else if (m.estado === 'Crítico') {
+                tdEstado.style.color = 'var(--color-danger)';
+            } else {
+                tdEstado.style.color = 'var(--color-success)';
+            }
+
+            tr.appendChild(tdFecha);
+            tr.appendChild(tdZona);
+            tr.appendChild(tdSensor);
+            tr.appendChild(tdVar);
+            tr.appendChild(tdValor);
+            tr.appendChild(tdEstado);
+
+            tablaBody.appendChild(tr);
+        });
+    }
+
+    // Construye labels y dataset para un tipo (temp/humedad/aire) según escala: hora/dia/semana/mes
+    function buildSeriesForType(meds, tipoVar, scale) {
+        const estilo = datasetStyles[tipoVar];
+        if (!estilo || meds.length === 0) return { labels: [], dataset: null };
+
+        const groups = {};
+
+        meds.forEach(m => {
+            const dateObj = new Date(m.fecha + 'T' + m.hora);
+            let key, label, sortKey;
+
+            if (scale === 'hora') {
+                key = m.fecha + ' ' + m.hora;
+                label = key;
+                sortKey = dateObj.getTime();
+            } else if (scale === 'dia') {
+                key = m.fecha;
+                label = m.fecha;
+                sortKey = new Date(m.fecha + 'T00:00').getTime();
+            } else if (scale === 'semana') {
+                const info = getWeekKey(m.fecha);
+                key = info.key;
+                label = info.label;
+                sortKey = info.sortKey;
+            } else { // mes
+                const [y, mo] = m.fecha.split('-');
+                key = `${y}-${mo}`;
+                label = `${y}-${mo}`;
+                sortKey = new Date(`${y}-${mo}-01T00:00`).getTime();
+            }
+
+            if (!groups[key]) {
+                groups[key] = { sum: 0, count: 0, label, sortKey };
+            }
+            groups[key].sum += m.valor;
+            groups[key].count += 1;
+        });
+
+        const entries = Object.values(groups).sort((a, b) => a.sortKey - b.sortKey);
+        const labels = entries.map(e => e.label);
+        const data   = entries.map(e => e.sum / e.count); // promedio
+
+        const dataset = {
+            label: estilo.label,
+            data,
+            borderColor: estilo.color,
+            backgroundColor: estilo.bg,
+            borderWidth: 2,
+            tension: 0.3,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            fill: false,
+            spanGaps: true
+        };
+
+        return { labels, dataset };
+    }
+
+    function crearOActualizarGraficos() {
+        const medsFiltradas = filtrarMediciones();
+        const scale         = viewScaleSelect.value; // hora | dia | semana | mes
+
+        // etiquetas globales por hora para el comparativo (no se agrupa)
+        const labelsGlobal  = construirLabels(medsFiltradas);
+
+        // subconjuntos por tipo para gráficos individuales
+        const medsTemp   = medsFiltradas.filter(m => m.tipo === 'temp');
+        const medsHum    = medsFiltradas.filter(m => m.tipo === 'humedad');
+        const medsAire   = medsFiltradas.filter(m => m.tipo === 'aire');
+
+        actualizarRangoTexto();
+        renderTabla(medsFiltradas);
+
+        // datasets para comparativo (siempre por hora)
+        const dsTempComp = crearDatasetPorTipo(medsFiltradas, labelsGlobal, 'temp');
+        const dsHumComp  = crearDatasetPorTipo(medsFiltradas, labelsGlobal, 'humedad');
+        const dsAirComp  = crearDatasetPorTipo(medsFiltradas, labelsGlobal, 'aire');
+        const datasetsComparativo = [dsTempComp, dsHumComp, dsAirComp].filter(ds => ds !== null);
+
+        // --- GRÁFICO COMPARATIVO ---
+        if (!chartComparativo) {
+            chartComparativo = new Chart(ctxComparativo, {
+                type: 'line',
+                data: {
+                    labels: labelsGlobal,
+                    datasets: datasetsComparativo
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Fecha/Hora'
+                            },
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Valor'
+                            },
+                            beginAtZero: false
+                        }
+                    },
+                    plugins: {
+                        legend: { display: true },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    }
+                }
+            });
+        } else {
+            chartComparativo.data.labels   = labelsGlobal;
+            chartComparativo.data.datasets = datasetsComparativo;
+            chartComparativo.update();
+        }
+
+        // series agregadas para los 3 gráficos de abajo
+        const tempSeries = buildSeriesForType(medsTemp, 'temp', scale);
+        const humSeries  = buildSeriesForType(medsHum, 'humedad', scale);
+        const airSeries  = buildSeriesForType(medsAire, 'aire', scale);
+
+        // --- GRÁFICO TEMPERATURA ---
+        if (!chartTemp) {
+            chartTemp = new Chart(ctxTemp, {
+                type: 'line',
+                data: {
+                    labels: tempSeries.labels,
+                    datasets: tempSeries.dataset ? [tempSeries.dataset] : []
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { display: true },
+                        y: {
+                            title: {
+                                display: true,
+                                text: '°C'
+                            },
+                            beginAtZero: false
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        } else {
+            chartTemp.data.labels   = tempSeries.labels;
+            chartTemp.data.datasets = tempSeries.dataset ? [tempSeries.dataset] : [];
+            chartTemp.update();
+        }
+
+        // --- GRÁFICO HUMEDAD ---
+        if (!chartHumedad) {
+            chartHumedad = new Chart(ctxHumedad, {
+                type: 'line',
+                data: {
+                    labels: humSeries.labels,
+                    datasets: humSeries.dataset ? [humSeries.dataset] : []
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { display: true },
+                        y: {
+                            title: {
+                                display: true,
+                                text: '%'
+                            },
+                            beginAtZero: false
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        } else {
+            chartHumedad.data.labels   = humSeries.labels;
+            chartHumedad.data.datasets = humSeries.dataset ? [humSeries.dataset] : [];
+            chartHumedad.update();
+        }
+
+        // --- GRÁFICO CALIDAD DE AIRE ---
+        if (!chartAire) {
+            chartAire = new Chart(ctxAire, {
+                type: 'line',
+                data: {
+                    labels: airSeries.labels,
+                    datasets: airSeries.dataset ? [airSeries.dataset] : []
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { display: true },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'ppm'
+                            },
+                            beginAtZero: false
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        } else {
+            chartAire.data.labels   = airSeries.labels;
+            chartAire.data.datasets = airSeries.dataset ? [airSeries.dataset] : [];
+            chartAire.update();
+        }
+    }
+
+    // Al cargar la página
+    document.addEventListener('DOMContentLoaded', () => {
+        crearOActualizarGraficos();
+    });
+
+    // Al hacer clic en "Generar" o cambiar la escala (hora/día/semana/mes)
+    btnGenerar.addEventListener('click', () => {
+        crearOActualizarGraficos();
+    });
+
+    viewScaleSelect.addEventListener('change', () => {
+        crearOActualizarGraficos();
+    });
+</script>
+</body>
+</html>

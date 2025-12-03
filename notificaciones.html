@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioAnalizador - Notificaciones</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>BioAnalizador</h2>
+                <small>Sistema de Monitoreo Ambiental</small>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a href="index.html"  id="link-panel><i class="fas fa-chart-line"></i> Panel</a></li>
+                <li><a href="zonas.html" id="link-zonas"><i class="fas fa-map-marked-alt"></i> Mis Zonas</a></li>
+                <li><a href="notificaciones.html" id="link-notif"><i class="fas fa-bell"></i> Notificaciones</a></li>
+                <li><a href="perfil.html" id="link-perfil"><i class="fas fa-user-circle"></i> Mi Perfil</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn-update">Actualizar <i class="fas fa-sync"></i></button>
+                <button class="btn-logout">Cerrar Sesión <i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <h1>Notificaciones</h1>
+            <p id="textoZona" style="color:var(--color-muted); margin-bottom:12px;">
+                Aquí verás las notificaciones simuladas generadas por las zonas monitoreadas.
+            </p>
+
+            <div class="card">
+                <div class="card-header">Notificaciones Recientes</div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Ciudad</th>
+                            <th>Zona</th>
+                            <th>Tipo</th>
+                            <th>Nivel</th>
+                            <th>Fecha / Hora</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaNotificaciones">
+                        <!-- filas llenadas por JS -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+    const ZONAS = [
+{id:'Z-001', ciudad:'Arequipa', nombre:'Laboratorio Central'},
+{id:'Z-002', ciudad:'Lima', nombre:'Planta Principal Callao'},
+{id:'Z-003', ciudad:'Cusco', nombre:'Zona Histórica'},
+{id:'Z-004', ciudad:'Trujillo', nombre:'Parque Industrial'},
+{id:'Z-005', ciudad:'Chiclayo', nombre:'Almacén Norte'},
+{id:'Z-006', ciudad:'Piura', nombre:'Zona Desértica Sur'},
+{id:'Z-007', ciudad:'Iquitos', nombre:'Estación Amazónica'},
+{id:'Z-008', ciudad:'Puno', nombre:'Zona Lacustre'},
+{id:'Z-009', ciudad:'Tacna', nombre:'Frontera Sur'},
+{id:'Z-010', ciudad:'Huancayo', nombre:'Cordillera Central'},
+{id:'Z-011', ciudad:'Ayacucho', nombre:'Zona Andina Este'},
+{id:'Z-012', ciudad:'Arequipa', nombre:'Parque Tecnológico'},
+{id:'Z-013', ciudad:'Cajamarca', nombre:'Zona Minera Norte'},
+{id:'Z-014', ciudad:'Tumbes', nombre:'Zona Costera Norte'},
+{id:'Z-015', ciudad:'Tarapoto', nombre:'Valle Amazónico'},
+{id:'Z-016', ciudad:'Pucallpa', nombre:'Zona Forestal'},
+{id:'Z-017', ciudad:'Huaraz', nombre:'Cordillera Blanca'},
+{id:'Z-018', ciudad:'Moquegua', nombre:'Zona Industrial Sur'},
+{id:'Z-019', ciudad:'Chimbote', nombre:'Puerto Pesquero'},
+{id:'Z-020', ciudad:'Ica', nombre:'Valle Vitivinícola'}
+];
+
+
+    function getZonaSeleccionada() {
+        const stored = localStorage.getItem('bio_zona_seleccionada');
+        if (!stored) return null;
+        return ZONAS.find(z => z.id === stored) || null;
+    }
+
+    function generarNotifs(zona) {
+        const baseTipos = [
+            'Temperatura alta',
+            'Humedad baja',
+            'Sensor inactivo',
+            'Nuevo reporte generado'
+        ];
+        const niveles = ['Crítica','Alta','Media','Baja'];
+        const now = new Date();
+        const notifs = [];
+        for (let i=0;i<6;i++) {
+            const fecha = new Date(now.getTime() - i*3600*1000);
+            notifs.push({
+                ciudad: zona.ciudad,
+                zona: zona.nombre,
+                tipo: baseTipos[i % baseTipos.length],
+                nivel: niveles[i % niveles.length],
+                fecha: fecha.toLocaleString()
+            });
+        }
+        return notifs;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('link-notif').classList.add('active');
+        const zonaSel = getZonaSeleccionada();
+        const tbody = document.getElementById('tablaNotificaciones');
+        const textoZona = document.getElementById('textoZona');
+
+        let lista = [];
+        if (zonaSel) {
+            textoZona.textContent = 'Mostrando notificaciones simuladas de la zona: ' +
+                zonaSel.ciudad + ' – ' + zonaSel.nombre + '.';
+            lista = generarNotifs(zonaSel);
+        } else {
+            textoZona.textContent = 'No hay una zona seleccionada. Primero elige una en "Mis Zonas" o en el Panel.';
+            // generar una por algunas zonas
+            ['Z-001','Z-002','Z-007'].forEach(id => {
+                const z = ZONAS.find(zz => zz.id === id);
+                if (z) lista = lista.concat(generarNotifs(z).slice(0,2));
+            });
+        }
+
+        lista.forEach(n => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${n.ciudad}</td>
+                <td>${n.zona}</td>
+                <td>${n.tipo}</td>
+                <td>${n.nivel}</td>
+                <td>${n.fecha}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        const btnLogout = document.querySelector('.btn-logout');
+        if (btnLogout) {
+            btnLogout.addEventListener('click', () => {
+                localStorage.removeItem('bio_zona_seleccionada');
+                window.location.href = 'registro.html';
+            });
+        }
+    });
+    </script>
+</body>
+</html>

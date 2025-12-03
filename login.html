@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioAnalizador - Iniciar Sesión</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="login-body">
+    <div class="auth-container">
+        <div class="auth-box">
+            <div class="auth-header">
+                <div class="auth-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <div>
+                    <h2>Iniciar Sesión</h2>
+                    <p class="auth-subtitle">Ingresa tus credenciales para acceder al panel de BioAnalizador.</p>
+                </div>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Correo Electrónico</label>
+                    <input type="email" id="email" placeholder="tu.correo@ejemplo.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" placeholder="********" required>
+                        <button type="button" class="password-toggle" aria-label="Mostrar u ocultar contraseña">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary btn-full">
+                    <i class="fas fa-sign-in-alt" style="margin-right:6px;"></i>
+                    Entrar al Sistema
+                </button>
+            </form>
+            <p id="loginMsg" class="auth-message"></p>
+            <p class="auth-footer">
+                ¿No tienes cuenta? <a href="registro.html" class="link-secondary">Regístrate aquí</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {{
+        const form = document.getElementById('loginForm');
+        const msg = document.getElementById('loginMsg');
+        const pwdInput = document.getElementById('password');
+        const toggle = document.querySelector('.password-toggle');
+
+        toggle.addEventListener('click', () => {{
+            const isPwd = pwdInput.type === 'password';
+            pwdInput.type = isPwd ? 'text' : 'password';
+            toggle.innerHTML = isPwd ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+        }});
+
+        form.addEventListener('submit', (e) => {{
+            e.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            if (!email) {{
+                msg.textContent = 'Ingresa un correo válido.';
+                msg.className = 'auth-message error';
+                return;
+            }}
+            msg.textContent = 'Sesión simulada correcta. Redirigiendo...';
+            msg.className = 'auth-message success';
+            setTimeout(() => {{
+                window.location.href = 'admin.html';
+            }}, 700);
+        }});
+    }});
+    </script>
+</body>
+</html>

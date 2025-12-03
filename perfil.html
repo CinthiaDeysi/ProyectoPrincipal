@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioAnalizador - Mi Perfil</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>BioAnalizador</h2>
+                <small>Sistema de Monitoreo Ambiental</small>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a href="index.html" id="link-panel"><i class="fas fa-chart-line"></i> Panel</a></li>
+                <li><a href="zonas.html" id="link-zonas"><i class="fas fa-map-marked-alt"></i> Mis Zonas</a></li>
+                <li><a href="notificaciones.html" id="link-notif"><i class="fas fa-bell"></i> Notificaciones</a></li>
+                <li><a href="perfil.html" id="link-perfil"><i class="fas fa-user-circle"></i> Mi Perfil</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn-update">Actualizar <i class="fas fa-sync"></i></button>
+                <button class="btn-logout">Cerrar Sesión <i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <h1>Mi Perfil</h1>
+            <p style="color:var(--color-muted); margin-bottom:18px;">
+                Administra tus datos básicos dentro del sistema. 
+            </p>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">Datos del Usuario</div>
+                    <form id="perfilForm" style="margin-top:10px;">
+                        <div class="form-group">
+                            <label for="perfilNombre">Nombre</label>
+                            <input type="text" id="perfilNombre" placeholder="Tu nombre completo">
+                        </div>
+                        <div class="form-group">
+                            <label for="perfilCorreo">Correo</label>
+                            <input type="email" id="perfilCorreo" placeholder="tu.correo@ejemplo.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="perfilCiudad">Ciudad principal</label>
+                            <input type="text" id="perfilCiudad" placeholder="Ej. Arequipa, Lima, Cusco">
+                        </div>
+                        <button type="submit" class="btn-primary">Guardar cambios</button>
+                        <p id="perfilMsg" class="auth-message"></p>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Resumen</div>
+                    <p id="perfilResumen" style="margin-top:10px; font-size:0.95rem;">
+                        Completa tu información para personalizar la experiencia de monitoreo.
+                    </p>
+                    <p style="margin-top:10px; color:var(--color-muted); font-size:0.85rem;">
+                        En una implementación real, estos datos se guardarían en la tabla <strong>USUARIO</strong> de la base de datos. Aquí solo se simulan usando <code>localStorage</code>.
+                    </p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // marcar menú activo
+        document.getElementById('link-perfil').classList.add('active');
+
+        const nombre = document.getElementById('perfilNombre');
+        const correo = document.getElementById('perfilCorreo');
+        const ciudad = document.getElementById('perfilCiudad');
+        const msg = document.getElementById('perfilMsg');
+        const resumen = document.getElementById('perfilResumen');
+
+        // cargar si existe
+        const dataRaw = localStorage.getItem('bio_perfil_usuario');
+        if (dataRaw) {
+            try {
+                const data = JSON.parse(dataRaw);
+                if (data.nombre) nombre.value = data.nombre;
+                if (data.correo) correo.value = data.correo;
+                if (data.ciudad) ciudad.value = data.ciudad;
+                resumen.textContent = `Sesión simulada para ${data.nombre || 'usuario'}, con ciudad principal ${data.ciudad || 'no definida'}.`;
+            } catch(e) {}
+        }
+
+        document.getElementById('perfilForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const datos = {
+                nombre: nombre.value.trim(),
+                correo: correo.value.trim(),
+                ciudad: ciudad.value.trim()
+            };
+            localStorage.setItem('bio_perfil_usuario', JSON.stringify(datos));
+            msg.textContent = 'Perfil actualizado (simulado en el navegador).';
+            msg.className = 'auth-message success';
+            resumen.textContent = `Sesión simulada para ${datos.nombre || 'usuario'}, con ciudad principal ${datos.ciudad || 'no definida'}.`;
+        });
+
+        const btnLogout = document.querySelector('.btn-logout');
+        if (btnLogout) {
+            btnLogout.addEventListener('click', () => {
+                localStorage.removeItem('bio_zona_seleccionada');
+                window.location.href = 'registro.html';
+            });
+        }
+    });
+    </script>
+</body>
+</html>

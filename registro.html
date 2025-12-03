@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioAnalizador - Autenticación</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="login-body">
+    <div class="auth-container">
+        <div class="auth-box">
+            
+            <!-- LOGIN -->
+            <form id="loginForm">
+                <div class="auth-header">
+                    <div class="auth-icon"><i class="fas fa-lock"></i></div>
+                    <div>
+                        <h2>Iniciar Sesión</h2>
+                        <p class="auth-subtitle">Ingresa tus credenciales para acceder al panel.</p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="loginEmail">Correo Electrónico</label>
+                    <input type="email" id="loginEmail" placeholder="tu.correo@ejemplo.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="loginPassword" placeholder="********" required>
+                        <button type="button" class="password-toggle"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary btn-full">
+                    <i class="fas fa-sign-in-alt" style="margin-right:6px;"></i> Entrar
+                </button>
+                <p id="loginMsg" class="auth-message"></p>
+                <p class="auth-footer">
+                    ¿No tienes cuenta? <a href="#" id="showRegister" class="link-secondary">Regístrate aquí</a>
+                </p>
+            </form>
+
+            <!-- REGISTER -->
+            <form id="registerForm" style="display:none;">
+                <div class="auth-header">
+                    <div class="auth-icon"><i class="fas fa-user-plus"></i></div>
+                    <div>
+                        <h2>Registro</h2>
+                        <p class="auth-subtitle">Crea tu cuenta para empezar a monitorear.</p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="regNombre">Nombre</label>
+                    <input type="text" id="regNombre" placeholder="Tu nombre completo" required>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Correo Electrónico</label>
+                    <input type="email" id="regEmail" placeholder="tu.correo@ejemplo.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="regTelefono">Teléfono</label>
+                    <input type="tel" id="regTelefono" placeholder="Ej. 987654321" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Contraseña</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="regPassword" placeholder="********" required>
+                        <button type="button" class="password-toggle"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary btn-full">
+                    <i class="fas fa-user-plus" style="margin-right:6px;"></i> Registrarse
+                </button>
+                <p id="registerMsg" class="auth-message"></p>
+                <p class="auth-footer">
+                    ¿Ya tienes cuenta? <a href="#" id="showLogin" class="link-secondary">Inicia sesión</a>
+                </p>
+            </form>
+
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const showRegister = document.getElementById('showRegister');
+        const showLogin = document.getElementById('showLogin');
+
+        // Alternar formularios mediante enlaces
+        showRegister.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'block';
+        });
+        showLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            registerForm.style.display = 'none';
+            loginForm.style.display = 'block';
+        });
+
+        // Toggle password
+        document.querySelectorAll('.password-toggle').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = btn.previousElementSibling;
+                const isPwd = input.type === 'password';
+                input.type = isPwd ? 'text' : 'password';
+                btn.innerHTML = isPwd ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+            });
+        });
+
+        // Login simulado
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const pwd = document.getElementById('loginPassword').value.trim();
+            const users = JSON.parse(localStorage.getItem('bio_users') || '[]');
+            const user = users.find(u => u.email === email && u.password === pwd);
+            const msg = document.getElementById('loginMsg');
+            if(user) {
+                localStorage.setItem('bio_logged_user', JSON.stringify(user));
+                msg.textContent = '¡Bienvenido! Redirigiendo...';
+                msg.className = 'auth-message success';
+                setTimeout(() => { window.location.href = 'index.html'; }, 700);
+            } else {
+                msg.textContent = 'Correo o contraseña incorrectos.';
+                msg.className = 'auth-message error';
+            }
+        });
+
+        // Registro simulado
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nombre = document.getElementById('regNombre').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const telefono = document.getElementById('regTelefono').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            const msg = document.getElementById('registerMsg');
+            if(!nombre || !email || !telefono || !password) {
+                msg.textContent = 'Completa todos los campos.';
+                msg.className = 'auth-message error';
+                return;
+            }
+            let users = JSON.parse(localStorage.getItem('bio_users') || '[]');
+            if(users.some(u => u.email === email)) {
+                msg.textContent = 'Este correo ya está registrado.';
+                msg.className = 'auth-message error';
+                return;
+            }
+            const newUser = {nombre, email, telefono, password};
+            users.push(newUser);
+            localStorage.setItem('bio_users', JSON.stringify(users));
+            msg.textContent = 'Registro exitoso. Ahora puedes iniciar sesión.';
+            msg.className = 'auth-message success';
+            setTimeout(() => { showLogin.click(); }, 1000);
+        });
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioAnalizador - Mis Zonas</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>BioAnalizador</h2>
+                <small>Sistema de Monitoreo Ambiental</small>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a href="index.html"  id="link-panel"><i class="fas fa-chart-line"></i> Panel</a></li>
+                <li><a href="zonas.html" id="link-zonas"><i class="fas fa-map-marked-alt"></i> Mis Zonas</a></li>
+                <li><a href="notificaciones.html" id="link-notif"><i class="fas fa-bell"></i> Notificaciones</a></li>
+                <li><a href="perfil.html" id="link-perfil"><i class="fas fa-user-circle"></i> Mi Perfil</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn-update">Actualizar <i class="fas fa-sync"></i></button>
+                <button class="btn-logout">Cerrar Sesión <i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <h1>Mis Zonas</h1>
+            <p style="color:var(--color-muted); margin-bottom:16px;">
+                Aquí puedes buscar zonas por ciudad o nombre y seleccionar cuál quieres visualizar en el panel principal.
+            </p>
+
+            <div class="card" style="margin-bottom:20px;">
+                <div class="card-header">Buscar Zona</div>
+                <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                    <input id="buscadorZona" type="text" placeholder="Escribe Arequipa, Lima, Cusco, etc." style="flex:1; min-width:220px; padding:8px 10px; border-radius:999px; border:1px solid #d1d5db; font-size:0.9rem;">
+                    <small style="color:var(--color-muted);">Sensores distribuidos en varias ciudades del Perú.</small>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Zonas Monitoreadas</div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID Zona</th>
+                            <th>Ciudad</th>
+                            <th>Nombre</th>
+                            <th>Coordenadas</th>
+                            <th>Sensores</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaZonas">
+                        <!-- filas llenadas por JS -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+    const ZONAS = [
+{id:'Z-001', ciudad:'Arequipa', nombre:'Laboratorio Central', coords:'-16.3989, -71.5350', sensores:12},
+{id:'Z-002', ciudad:'Lima', nombre:'Planta Principal Callao', coords:'-12.0464, -77.0428', sensores:15},
+{id:'Z-003', ciudad:'Cusco', nombre:'Zona Histórica', coords:'-13.5319, -71.9675', sensores:8},
+{id:'Z-004', ciudad:'Trujillo', nombre:'Parque Industrial', coords:'-8.1159, -79.0290', sensores:10},
+{id:'Z-005', ciudad:'Chiclayo', nombre:'Almacén Norte', coords:'-6.7714, -79.8409', sensores:7},
+{id:'Z-006', ciudad:'Piura', nombre:'Zona Desértica Sur', coords:'-5.1945, -80.6328', sensores:6},
+{id:'Z-007', ciudad:'Iquitos', nombre:'Estación Amazónica', coords:'-3.7437, -73.2516', sensores:9},
+{id:'Z-008', ciudad:'Puno', nombre:'Zona Lacustre', coords:'-15.8402, -70.0219', sensores:5},
+{id:'Z-009', ciudad:'Tacna', nombre:'Frontera Sur', coords:'-18.0066, -70.2463', sensores:4},
+{id:'Z-010', ciudad:'Huancayo', nombre:'Cordillera Central', coords:'-12.0651, -75.2049', sensores:6},
+{id:'Z-011', ciudad:'Ayacucho', nombre:'Zona Andina Este', coords:'-13.1631, -74.2245', sensores:4},
+{id:'Z-012', ciudad:'Arequipa', nombre:'Parque Tecnológico', coords:'-16.4200, -71.5300', sensores:11},
+{id:'Z-013', ciudad:'Cajamarca', nombre:'Zona Minera Norte', coords:'-7.1617, -78.5128', sensores:5},
+{id:'Z-014', ciudad:'Tumbes', nombre:'Zona Costera Norte', coords:'-3.5669, -80.4515', sensores:4},
+{id:'Z-015', ciudad:'Tarapoto', nombre:'Valle Amazónico', coords:'-6.4972, -76.3633', sensores:6},
+{id:'Z-016', ciudad:'Pucallpa', nombre:'Zona Forestal', coords:'-8.3792, -74.5539', sensores:5},
+{id:'Z-017', ciudad:'Huaraz', nombre:'Cordillera Blanca', coords:'-9.5296, -77.5270', sensores:3},
+{id:'Z-018', ciudad:'Moquegua', nombre:'Zona Industrial Sur', coords:'-17.1957, -70.9357', sensores:4},
+{id:'Z-019', ciudad:'Chimbote', nombre:'Puerto Pesquero', coords:'-9.0745, -78.5936', sensores:5},
+{id:'Z-020', ciudad:'Ica', nombre:'Valle Vitivinícola', coords:'-14.0678, -75.7286', sensores:4}
+];
+
+
+    function renderZonas(filtro='') {
+        const tbody = document.getElementById('tablaZonas');
+        tbody.innerHTML = '';
+        const texto = filtro.toLowerCase();
+        ZONAS.filter(z => 
+            !texto ||
+            z.ciudad.toLowerCase().includes(texto) ||
+            z.nombre.toLowerCase().includes(texto) ||
+            z.id.toLowerCase().includes(texto)
+        ).forEach(z => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${z.id}</td>
+                <td>${z.ciudad}</td>
+                <td>${z.nombre}</td>
+                <td>${z.coords}</td>
+                <td>${z.sensores}</td>
+                <td><button data-id="${z.id}" class="btn-primary" style="padding:4px 10px; font-size:0.8rem;">Ver en Panel</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-id');
+                localStorage.setItem('bio_zona_seleccionada', id);
+                window.location.href = 'index.html';
+            });
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('link-zonas').classList.add('active');
+        renderZonas();
+        const buscador = document.getElementById('buscadorZona');
+        buscador.addEventListener('input', () => {
+            renderZonas(buscador.value);
+        });
+
+        const btnLogout = document.querySelector('.btn-logout');
+        if (btnLogout) {
+            btnLogout.addEventListener('click', () => {
+                localStorage.removeItem('bio_zona_seleccionada');
+                window.location.href = 'registro.html';
+            });
+        }
+    });
+    </script>
+</body>
+</html>

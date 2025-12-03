@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioAnalizador - Gestión de Sensores</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                    <span style="font-size: 2rem; color: #10b981; margin-right: 5px;">
+                        <i class="fas fa-crown"></i> 
+                    </span> 
+                    <h2>ADMIN</h2>
+                </div>
+                <small>Control Total del Sistema</small>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a href="admin.html"><i class="fas fa-tachometer-alt"></i> Panel General</a></li>
+                <li><a href="gestion_zonas.html"><i class="fas fa-map-marker-alt"></i> Gestión de Zonas</a></li>
+                <li><a href="gestion_sensores.html" class="active"><i class="fas fa-cogs"></i> Gestión de Sensores</a></li>
+                <li><a href="gestion_usuarios.html"><i class="fas fa-users"></i> Gestión de Usuarios</a></li>
+                <li><a href="reportes.html"><i class="fas fa-chart-bar"></i> Reportes y Logs</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <a href="login.html" class="btn-logout" style="text-align: center; color: white;">Cerrar Sesión <i class="fas fa-sign-out-alt"></i></a>
+            </div>
+        </aside>
+        
+        <main class="main-content">
+            <h1>Gestión de Sensores y Dispositivos</h1>
+
+            <!-- Botón para mostrar/ocultar el formulario -->
+            <button class="btn-add" id="btnMostrarFormulario">
+                <i class="fas fa-plus"></i> Registrar Nuevo Sensor
+            </button>
+
+            <!-- Formulario para registrar un nuevo sensor (inicialmente oculto) -->
+            <div class="card" id="formularioSensor" style="margin-top: 15px; display: none;">
+                <div class="card-header">Registrar Nuevo Sensor</div>
+                <form id="formSensor">
+                    <div class="form-row">
+                        <label for="idSensor">ID Sensor</label>
+                        <input type="text" id="idSensor" name="idSensor" placeholder="Ej: T-010" required>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="tipoSensor">Tipo de Sensor</label>
+                        <input type="text" id="tipoSensor" name="tipoSensor" placeholder="Ej: Temperatura (DHT22)" required>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="zonaAsignada">Zona Asignada</label>
+                        <input type="text" id="zonaAsignada" name="zonaAsignada" placeholder="Ej: Invernadero 1" required>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="estadoSensor">Estado</label>
+                        <select id="estadoSensor" name="estadoSensor" required>
+                            <option value="">Seleccione...</option>
+                            <option value="Activo">Activo</option>
+                            <option value="Batería Baja">Batería Baja</option>
+                            <option value="Inactivo">Inactivo</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row" style="margin-top: 10px;">
+                        <button type="submit" class="btn-add">
+                            <i class="fas fa-save"></i> Guardar Sensor
+                        </button>
+                        <button type="button" class="btn-update" id="btnCancelar" style="margin-left: 8px;">
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tabla de sensores existentes -->
+            <div class="card">
+                <div class="card-header">Sensores Instalados y Asignados</div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID Sensor</th>
+                            <th>Tipo</th>
+                            <th>Zona Asignada</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>T-001</td>
+                            <td>Temperatura (DHT22)</td>
+                            <td>Laboratorio Central</td>
+                            <td style="color:var(--color-success);">Activo</td>
+                            <td>
+                                <button class="btn-update">Reasignar</button>
+                                <button class="btn-update" style="background-color: var(--color-danger);">Desactivar</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>H-003</td>
+                            <td>Humedad (DHT22)</td>
+                            <td>Almacén de Químicos</td>
+                            <td style="color:var(--color-warning);">Batería Baja</td>
+                            <td>
+                                <button class="btn-update">Reasignar</button>
+                                <button class="btn-update" style="background-color: var(--color-danger);">Desactivar</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript para hacer funcionar el formulario y añadir filas -->
+    <script>
+        const btnMostrarFormulario = document.getElementById('btnMostrarFormulario');
+        const formularioCard = document.getElementById('formularioSensor');
+        const btnCancelar = document.getElementById('btnCancelar');
+        const formSensor = document.getElementById('formSensor');
+        const tablaBody = document.querySelector('.data-table tbody');
+
+        // Mostrar / ocultar formulario
+        btnMostrarFormulario.addEventListener('click', () => {
+            formularioCard.style.display = 'block';
+            document.getElementById('idSensor').focus();
+        });
+
+        btnCancelar.addEventListener('click', () => {
+            formularioCard.style.display = 'none';
+            formSensor.reset();
+        });
+
+        // Al enviar el formulario, agregar una nueva fila a la tabla
+        formSensor.addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            const id = document.getElementById('idSensor').value.trim();
+            const tipo = document.getElementById('tipoSensor').value.trim();
+            const zona = document.getElementById('zonaAsignada').value.trim();
+            const estado = document.getElementById('estadoSensor').value;
+
+            if (!id || !tipo || !zona || !estado) {
+                alert('Por favor complete todos los campos.');
+                return;
+            }
+
+            // Determinar el color según el estado
+            let colorEstado = 'var(--color-success)';
+            if (estado === 'Batería Baja') {
+                colorEstado = 'var(--color-warning)';
+            } else if (estado === 'Inactivo') {
+                colorEstado = 'var(--color-danger)';
+            }
+
+            // Crear la nueva fila
+            const nuevaFila = document.createElement('tr');
+            nuevaFila.innerHTML = `
+                <td>${id}</td>
+                <td>${tipo}</td>
+                <td>${zona}</td>
+                <td style="color:${colorEstado};">${estado}</td>
+                <td>
+                    <button class="btn-update">Reasignar</button>
+                    <button class="btn-update" style="background-color: var(--color-danger);">Desactivar</button>
+                </td>
+            `;
+
+            // Agregar la fila a la tabla
+            tablaBody.appendChild(nuevaFila);
+
+            // Limpiar y ocultar formulario
+            formSensor.reset();
+            formularioCard.style.display = 'none';
+        });
+    </script>
+</body>
+</html>

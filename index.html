@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioAnalizador - Panel de Usuario</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+<div class="app-container">
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>BioAnalizador</h2>
+            <small>Sistema de Monitoreo Ambiental</small>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="index.html" class="active" id="link-panel"><i class="fas fa-chart-line"></i> Panel</a></li>
+            <li><a href="zonas.html" id="link-zonas"><i class="fas fa-map-marked-alt"></i> Mis Zonas</a></li>
+            <li><a href="notificaciones.html" id="link-notif"><i class="fas fa-bell"></i> Notificaciones</a></li>
+            <li><a href="perfil.html" id="link-perfil"><i class="fas fa-user-circle"></i> Mi Perfil</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="btn-update">Actualizar <i class="fas fa-sync"></i></button>
+            <button class="btn-logout">Cerrar Sesión <i class="fas fa-sign-out-alt"></i></button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <!-- Título + selector de zona -->
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:20px;">
+            <div>
+                <h1>Panel de Monitoreo</h1>
+                <p id="zonaActualTexto" style="color:var(--color-muted); margin-top:4px;">
+                    Selecciona una zona para visualizar sus condiciones ambientales.
+                </p>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px; min-width:260px;">
+                <label for="zonaSelect" style="font-size:0.85rem; color:var(--color-muted);">Zona seleccionada</label>
+                <select id="zonaSelect" style="padding:8px 10px; border-radius:999px; border:1px solid #d1d5db; font-size:0.9rem;">
+                    <!-- opciones llenadas por JS -->
+                </select>
+            </div>
+        </div>
+
+        <!-- Tarjetas estado actual -->
+        <div class="grid-3">
+            <div class="card data-card">
+                <i class="fas fa-thermometer-half fa-2x" style="color:#f59e0b;"></i>
+                <div class="value" id="tempActual">-- °C</div>
+                <div class="label">Temperatura Actual</div>
+                <small id="tempEstado" style="color:var(--color-success);">Estado: -</small>
+            </div>
+            <div class="card data-card">
+                <i class="fas fa-tint fa-2x" style="color:#3b82f6;"></i>
+                <div class="value" id="humedadActual">-- %</div>
+                <div class="label">Humedad Relativa</div>
+                <small id="humEstado" style="color:var(--color-success);">Estado: -</small>
+            </div>
+            <div class="card data-card">
+                <i class="fas fa-cloud-sun fa-2x" style="color:#10b981;"></i>
+                <div class="value" id="calidadActual">--</div>
+                <div class="label">Calidad del Aire</div>
+                <small id="calidadEstado" style="color:var(--color-success);">Estado: -</small>
+            </div>
+        </div>
+
+        <!-- Resumen y notificaciones -->
+        <div class="grid-2" style="margin-top:20px;">
+            <div class="card">
+                <div class="card-header">Estado Ambiental General</div>
+                <p id="estadoGeneral" style="font-size: 1.0rem; margin-top:8px;">
+                    Selecciona una zona para ver el resumen ambiental.
+                </p>
+                <p style="margin-top:10px; color:var(--color-muted); font-size:0.9rem;">
+                    Los datos mostrados son simulados de acuerdo a la zona seleccionada. En una implementación real,
+                    se alimentarían desde la base de datos de lecturas de sensores IoT.
+                </p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Últimas Notificaciones de esta Zona</div>
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Nivel</th>
+                        <th>Hora</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tablaNotifZona">
+                    <!-- notificaciones simuladas -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Historial de sensores por fecha -->
+        <div class="card" style="margin-top:20px;">
+            <div class="card-header" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+                <span>Historial de Sensores en esta Zona</span>
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:0.85rem;">
+                    <span style="color:var(--color-muted);">Filtrar por fecha:</span>
+                    <label>
+                        Desde
+                        <input type="date" id="histFechaInicio"
+                               style="padding:4px 8px; border-radius:8px; border:1px solid #d1d5db; font-size:0.8rem;">
+                    </label>
+                    <label>
+                        Hasta
+                        <input type="date" id="histFechaFin"
+                               style="padding:4px 8px; border-radius:8px; border:1px solid #d1d5db; font-size:0.8rem;">
+                    </label>
+                    <button id="btnAplicarRango"
+                            style="padding:6px 14px; border-radius:999px; border:none; background:#2563eb; color:#fff; font-size:0.8rem; cursor:pointer;">
+                        Aplicar
+                    </button>
+                </div>
+            </div>
+
+            <p id="historialResumen" style="margin-top:8px; color:var(--color-muted); font-size:0.9rem;">
+                Visualiza la evolución de la temperatura, humedad y calidad del aire en el periodo seleccionado.
+            </p>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; margin-top:15px;">
+                <div class="mini-chart-card">
+                    <h3 style="margin-bottom:8px;">Temperatura</h3>
+                    <div class="chart-container" style="height:220px;">
+                        <canvas id="chartTempZona"></canvas>
+                    </div>
+                </div>
+                <div class="mini-chart-card">
+                    <h3 style="margin-bottom:8px;">Humedad</h3>
+                    <div class="chart-container" style="height:220px;">
+                        <canvas id="chartHumZona"></canvas>
+                    </div>
+                </div>
+                <div class="mini-chart-card">
+                    <h3 style="margin-bottom:8px;">Calidad del Aire</h3>
+                    <div class="chart-container" style="height:220px;">
+                        <canvas id="chartAirZona"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cobertura nacional -->
+        <div class="card" style="margin-top:20px;">
+            <div class="card-header">Cobertura Nacional de Sensores</div>
+            <p style="margin-top:8px; color:var(--color-muted); font-size:0.9rem;">
+                Actualmente se simulan zonas en distintas ciudades del Perú: Arequipa, Lima, Cusco, Trujillo, Chiclayo,
+                Piura, Iquitos, Puno, Tacna, Huancayo, Ayacucho y otras regiones.
+            </p>
+            <ul id="listaCiudades" style="margin-top:6px; columns:2; font-size:0.9rem;"></ul>
+        </div>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// ==================== Datos de zonas simuladas ====================
+const ZONAS = [
+    {id:'Z-001', ciudad:'Arequipa', nombre:'Laboratorio Central', coords:'-16.3989, -71.5350', baseTemp:24, baseHum:60, calidad:'Buena (35 AQI)'},
+    {id:'Z-002', ciudad:'Lima', nombre:'Planta Principal Callao', coords:'-12.0464, -77.0428', baseTemp:26, baseHum:70, calidad:'Moderada (60 AQI)'},
+    {id:'Z-003', ciudad:'Cusco', nombre:'Zona Histórica', coords:'-13.5319, -71.9675', baseTemp:18, baseHum:55, calidad:'Buena (30 AQI)'},
+    {id:'Z-004', ciudad:'Trujillo', nombre:'Parque Industrial', coords:'-8.1159, -79.0290', baseTemp:23, baseHum:65, calidad:'Aceptable (55 AQI)'},
+    {id:'Z-005', ciudad:'Chiclayo', nombre:'Almacén Norte', coords:'-6.7714, -79.8409', baseTemp:24, baseHum:62, calidad:'Aceptable (52 AQI)'},
+    {id:'Z-006', ciudad:'Piura', nombre:'Zona Desértica Sur', coords:'-5.1945, -80.6328', baseTemp:28, baseHum:55, calidad:'Seca (58 AQI)'},
+    {id:'Z-007', ciudad:'Iquitos', nombre:'Estación Amazónica', coords:'-3.7437, -73.2516', baseTemp:29, baseHum:82, calidad:'Húmeda (72 AQI)'},
+    {id:'Z-008', ciudad:'Puno', nombre:'Zona Lacustre', coords:'-15.8402, -70.0219', baseTemp:16, baseHum:68, calidad:'Fría (40 AQI)'},
+    {id:'Z-009', ciudad:'Tacna', nombre:'Frontera Sur', coords:'-18.0066, -70.2463', baseTemp:22, baseHum:50, calidad:'Ventosa (48 AQI)'},
+    {id:'Z-010', ciudad:'Huancayo', nombre:'Cordillera Central', coords:'-12.0651, -75.2049', baseTemp:19, baseHum:58, calidad:'Andina (42 AQI)'},
+    {id:'Z-011', ciudad:'Ayacucho', nombre:'Zona Andina Este', coords:'-13.1631, -74.2245', baseTemp:20, baseHum:57, calidad:'Andina (44 AQI)'},
+    {id:'Z-012', ciudad:'Arequipa', nombre:'Parque Tecnológico', coords:'-16.4200, -71.5300', baseTemp:25, baseHum:59, calidad:'Buena (37 AQI)'},
+    {id:'Z-013', ciudad:'Cajamarca', nombre:'Zona Minera Norte', coords:'-7.1617, -78.5128', baseTemp:17, baseHum:63, calidad:'Mixta (53 AQI)'},
+    {id:'Z-014', ciudad:'Tumbes', nombre:'Zona Costera Norte', coords:'-3.5669, -80.4515', baseTemp:29, baseHum:70, calidad:'Costera (65 AQI)'},
+    {id:'Z-015', ciudad:'Tarapoto', nombre:'Valle Amazónico', coords:'-6.4972, -76.3633', baseTemp:27, baseHum:78, calidad:'Húmeda (70 AQI)'},
+    {id:'Z-016', ciudad:'Pucallpa', nombre:'Zona Forestal', coords:'-8.3792, -74.5539', baseTemp:28, baseHum:75, calidad:'Húmeda (68 AQI)'},
+    {id:'Z-017', ciudad:'Huaraz', nombre:'Cordillera Blanca', coords:'-9.5296, -77.5270', baseTemp:12, baseHum:55, calidad:'Alta montaña (35 AQI)'},
+    {id:'Z-018', ciudad:'Moquegua', nombre:'Zona Industrial Sur', coords:'-17.1957, -70.9357', baseTemp:23, baseHum:52, calidad:'Seca (50 AQI)'},
+    {id:'Z-019', ciudad:'Chimbote', nombre:'Puerto Pesquero', coords:'-9.0745, -78.5936', baseTemp:24, baseHum:73, calidad:'Costera (66 AQI)'},
+    {id:'Z-020', ciudad:'Ica', nombre:'Valle Vitivinícola', coords:'-14.0678, -75.7286', baseTemp:26, baseHum:48, calidad:'Seca (57 AQI)'}
+];
+
+// ==================== Utilidades ====================
+function getZonaSeleccionada() {
+    const stored = localStorage.getItem('bio_zona_seleccionada');
+    if (stored) {
+        const z = ZONAS.find(zz => zz.id === stored);
+        if (z) return z;
+    }
+    return ZONAS[0];
+}
+
+function parseFechaISO(str) {
+    const [y, m, d] = str.split('-').map(Number);
+    return new Date(y, m - 1, d);
+}
+
+// extrae número de AQI del texto "Buena (35 AQI)"
+function getBaseAQI(calidadTexto) {
+    const match = calidadTexto.match(/(\d+)/);
+    return match ? parseInt(match[1], 10) : 50;
+}
+
+// ==================== Historial por zona ====================
+let historialZonaActual = []; // [{fecha, temp, hum, aire}, ...]
+let chartTempZona = null;
+let chartHumZona  = null;
+let chartAirZona  = null;
+
+function generarHistorialZona(zona, dias = 30) {
+    const hoy = new Date();
+    const baseAQI = getBaseAQI(zona.calidad);
+    const data = [];
+
+    for (let i = dias - 1; i >= 0; i--) {
+        const fecha = new Date(hoy);
+        fecha.setDate(hoy.getDate() - i);
+        const iso = fecha.toISOString().slice(0, 10);
+
+        const temp = +(zona.baseTemp + (Math.sin(i / 2) * 1.8) + (Math.random() * 1.5 - 0.7)).toFixed(1);
+        const hum  = Math.round(zona.baseHum + (Math.cos(i / 3) * 3) + (Math.random() * 3 - 1.5));
+        const aire = +(baseAQI + (Math.sin(i / 4) * 4) + (Math.random() * 3 - 1.5)).toFixed(1);
+
+        data.push({ fecha: iso, temp, hum, aire });
+    }
+    return data;
+}
+
+function filtrarHistorialPorRango() {
+    const ini = document.getElementById('histFechaInicio').value;
+    const fin = document.getElementById('histFechaFin').value;
+
+    if (!ini && !fin) return [...historialZonaActual];
+
+    let fechaIni = ini ? parseFechaISO(ini) : null;
+    let fechaFin = fin ? parseFechaISO(fin) : null;
+
+    return historialZonaActual.filter(reg => {
+        const f = parseFechaISO(reg.fecha);
+        if (fechaIni && f < fechaIni) return false;
+        if (fechaFin && f > fechaFin) return false;
+        return true;
+    });
+}
+
+function actualizarGraficosHistorial() {
+    const datosFiltrados = filtrarHistorialPorRango();
+
+    const labels = datosFiltrados.map(r => r.fecha);
+    const temps  = datosFiltrados.map(r => r.temp);
+    const hums   = datosFiltrados.map(r => r.hum);
+    const aires  = datosFiltrados.map(r => r.aire);
+
+    const resumen = document.getElementById('historialResumen');
+    if (datosFiltrados.length === 0) {
+        resumen.textContent = 'No hay datos en el rango seleccionado. Ajusta las fechas para visualizar lecturas.';
+    } else {
+        resumen.textContent = 'Se muestran ' + datosFiltrados.length +
+            ' lecturas en el rango seleccionado. Cada punto representa el valor promedio diario simulado.';
+    }
+
+    const ctxTemp = document.getElementById('chartTempZona').getContext('2d');
+    const ctxHum  = document.getElementById('chartHumZona').getContext('2d');
+    const ctxAir  = document.getElementById('chartAirZona').getContext('2d');
+
+    // Temperatura
+    if (chartTempZona) chartTempZona.destroy();
+    chartTempZona = new Chart(ctxTemp, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [{
+                label: 'Temperatura (°C)',
+                data: temps,
+                borderColor: '#f97316',
+                backgroundColor: 'rgba(249,115,22,0.15)',
+                tension: 0.3,
+                pointRadius: 3,
+                pointHoverRadius: 5,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { maxTicksLimit: 6 } },
+                y: { title: { display: true, text: '°C' }, beginAtZero: false }
+            }
+        }
+    });
+
+    // Humedad
+    if (chartHumZona) chartHumZona.destroy();
+    chartHumZona = new Chart(ctxHum, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [{
+                label: 'Humedad (%)',
+                data: hums,
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59,130,246,0.15)',
+                tension: 0.3,
+                pointRadius: 3,
+                pointHoverRadius: 5,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { maxTicksLimit: 6 } },
+                y: { title: { display: true, text: '%' }, beginAtZero: false }
+            }
+        }
+    });
+
+    // Calidad del aire
+    if (chartAirZona) chartAirZona.destroy();
+    chartAirZona = new Chart(ctxAir, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [{
+                label: 'Calidad del aire (AQI simulado)',
+                data: aires,
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16,185,129,0.15)',
+                tension: 0.3,
+                pointRadius: 3,
+                pointHoverRadius: 5,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { maxTicksLimit: 6 } },
+                y: { title: { display: true, text: 'AQI' }, beginAtZero: false }
+            }
+        }
+    });
+}
+
+// ==================== UI y lógica principal ====================
+function initZonaSelector() {
+    const select = document.getElementById('zonaSelect');
+    ZONAS.forEach(z => {
+        const opt = document.createElement('option');
+        opt.value = z.id;
+        opt.textContent = z.ciudad + ' - ' + z.nombre;
+        select.appendChild(opt);
+    });
+    const zonaSel = getZonaSeleccionada();
+    select.value = zonaSel.id;
+    updateZona(zonaSel);
+
+    select.addEventListener('change', () => {
+        const z = ZONAS.find(zz => zz.id === select.value);
+        if (!z) return;
+        localStorage.setItem('bio_zona_seleccionada', z.id);
+        updateZona(z);
+    });
+}
+
+function updateZona(zona) {
+    document.getElementById('zonaActualTexto').textContent =
+        'Zona actual: ' + zona.ciudad + ' – ' + zona.nombre + ' (' + zona.coords + ')';
+
+    // valores actuales simulados
+    const temp = (zona.baseTemp + (Math.random()*1.5-0.7)).toFixed(1);
+    const hum = Math.round(zona.baseHum + (Math.random()*4-2));
+    document.getElementById('tempActual').textContent = temp + ' °C';
+    document.getElementById('humedadActual').textContent = hum + ' %';
+    document.getElementById('calidadActual').textContent = zona.calidad;
+
+    document.getElementById('tempEstado').textContent = 'Estado: Normal';
+    document.getElementById('humEstado').textContent = 'Estado: Normal';
+    document.getElementById('calidadEstado').textContent = 'Estado: Normal';
+
+    document.getElementById('estadoGeneral').textContent =
+        'En la zona ' + zona.ciudad + ' – ' + zona.nombre +
+        ' las condiciones se mantienen dentro de los rangos esperados según la simulación.';
+
+    // Notificaciones simuladas para esta zona
+    const notifBody = document.getElementById('tablaNotifZona');
+    notifBody.innerHTML = '';
+    const ejemplos = [
+        { tipo: 'Temperatura alta', nivel: 'Media', hora: '08:15' },
+        { tipo: 'Humedad baja', nivel: 'Baja', hora: '10:42' },
+        { tipo: 'Lectura estable', nivel: 'Info', hora: '12:05' }
+    ];
+    ejemplos.forEach(n => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + n.tipo + '</td><td>' + n.nivel + '</td><td>' + n.hora + '</td>';
+        notifBody.appendChild(tr);
+    });
+
+    // Historial para esta zona (últimos 30 días) y rango por defecto (últimos 7)
+    historialZonaActual = generarHistorialZona(zona, 30);
+    const inicioInput = document.getElementById('histFechaInicio');
+    const finInput    = document.getElementById('histFechaFin');
+
+    if (historialZonaActual.length > 0) {
+        const lastIdx = historialZonaActual.length - 1;
+        const fin = historialZonaActual[lastIdx].fecha;
+        const iniIdx = Math.max(0, lastIdx - 6);
+        const ini = historialZonaActual[iniIdx].fecha;
+        inicioInput.value = ini;
+        finInput.value = fin;
+    }
+
+    actualizarGraficosHistorial();
+}
+
+function llenarCiudades() {
+    const ul = document.getElementById('listaCiudades');
+    const ciudadesUnicas = [...new Set(ZONAS.map(z => z.ciudad))];
+    ciudadesUnicas.forEach(c => {
+        const li = document.createElement('li');
+        li.textContent = '• ' + c;
+        ul.appendChild(li);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('link-panel').classList.add('active');
+
+    initZonaSelector();
+    llenarCiudades();
+
+    const btnLogout = document.querySelector('.btn-logout');
+    if (btnLogout) {
+        btnLogout.addEventListener('click', () => {
+            localStorage.removeItem('bio_zona_seleccionada');
+            window.location.href = 'registro.html';
+        });
+    }
+
+    document.getElementById('btnAplicarRango').addEventListener('click', () => {
+        actualizarGraficosHistorial();
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioAnalizador - Panel de ADMINISTRADOR</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                    <span style="font-size: 2rem; color: #fff; margin-right: 5px;">
+                        <i class="fas fa-crown"></i> </span> 
+                    <h2>ADMIN</h2>
+                </div>
+                <small>Control Total del Sistema</small>
+            </div>
+<ul class="sidebar-nav">
+    <li><a href="admin.html" class="active"><i class="fas fa-tachometer-alt"></i> Panel General</a></li>
+    <li><a href="gestion_zonas.html"><i class="fas fa-map-marker-alt"></i> Gestión de Zonas</a></li>
+    <li><a href="gestion_sensores.html"><i class="fas fa-cogs"></i> Gestión de Sensores</a></li>
+    <li><a href="gestion_usuarios.html"><i class="fas fa-users"></i> Gestión de Usuarios</a></li>
+    <li><a href="reportes.html"><i class="fas fa-chart-bar"></i> Reportes y Logs</a></li>
+</ul>
+            <div class="sidebar-footer">
+                <button class="btn-update">Sincronizar <i class="fas fa-sync-alt"></i></button>
+                <a href="login.html" class="btn-logout" style="text-align: center; color: white;">Cerrar Sesión <i class="fas fa-sign-out-alt"></i></a>
+            </div>
+        </aside>
+        
+        <main class="main-content">
+            <h1>Panel General de Administración</h1>
+            
+            <div class="grid-3">
+                <div class="card data-card" style="border-left: 5px solid var(--color-primary);">
+                    <i class="fas fa-map-marker-alt fa-2x" style="color:var(--color-primary);"></i>
+                    <div class="value">12</div>
+                    <div class="label">Zonas Activas</div>
+                </div>
+                <div class="card data-card" style="border-left: 5px solid var(--color-success);">
+                    <i class="fas fa-cogs fa-2x" style="color:var(--color-success);"></i>
+                    <div class="value">35</div>
+                    <div class="label">Sensores Conectados</div>
+                </div>
+                <div class="card data-card" style="border-left: 5px solid var(--color-danger);">
+                    <i class="fas fa-exclamation-triangle fa-2x" style="color:var(--color-danger);"></i>
+                    <div class="value">3</div>
+                    <div class="label">Alertas Pendientes</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Log de Actividad Reciente</div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Tipo</th>
+                            <th>Descripción</th>
+                            <th>Actor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2025-11-25 10:30</td>
+                            <td>**SENSOR**</td>
+                            <td>Sensor DHT22 añadido a 'Oficina Central'.</td>
+                            <td>Admin</td>
+                        </tr>
+                        <tr>
+                            <td>2025-11-25 09:45</td>
+                            <td>**ALERTA**</td>
+                            <td style="color:var(--color-danger);">Temperatura alta registrada en 'Laboratorio 1'.</td>
+                            <td>Sistema</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

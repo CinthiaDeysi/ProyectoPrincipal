@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioAnalizador - Gestión de Usuarios</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                    <span style="font-size: 2rem; color: #10b981; margin-right: 5px;">
+                        <i class="fas fa-crown"></i> 
+                    </span> 
+                    <h2>ADMIN</h2>
+                </div>
+                <small>Control Total del Sistema</small>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a href="admin.html"><i class="fas fa-tachometer-alt"></i> Panel General</a></li>
+                <li><a href="gestion_zonas.html"><i class="fas fa-map-marker-alt"></i> Gestión de Zonas</a></li>
+                <li><a href="gestion_sensores.html"><i class="fas fa-cogs"></i> Gestión de Sensores</a></li>
+                <li><a href="gestion_usuarios.html" class="active"><i class="fas fa-users"></i> Gestión de Usuarios</a></li>
+                <li><a href="reportes.html"><i class="fas fa-chart-bar"></i> Reportes y Logs</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <a href="login.html" class="btn-logout" style="text-align: center; color: white;">Cerrar Sesión <i class="fas fa-sign-out-alt"></i></a>
+            </div>
+        </aside>
+        
+        <main class="main-content">
+            <h1>Gestión de Usuarios del Sistema</h1>
+
+            <!-- Botón para mostrar/ocultar formulario -->
+            <button class="btn-add" id="btnMostrarFormUsuario">
+                <i class="fas fa-user-shield"></i> Crear Nuevo Administrador
+            </button>
+
+            <!-- Formulario para crear administrador (inicialmente oculto) -->
+            <div class="card" id="cardFormUsuario" style="margin-top: 15px; display: none;">
+                <div class="card-header">Registrar Nuevo Administrador</div>
+                <form id="formUsuario">
+                    <div class="form-row">
+                        <label for="nombreUsuario">Nombre completo</label>
+                        <input type="text" id="nombreUsuario" name="nombreUsuario" placeholder="Ej: Ana Torres" required>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="correoUsuario">Correo electrónico</label>
+                        <input type="email" id="correoUsuario" name="correoUsuario" placeholder="Ej: ana@ejemplo.com" required>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="rolUsuario">Rol administrativo</label>
+                        <select id="rolUsuario" name="rolUsuario" required>
+                            <option value="">Seleccione...</option>
+                            <option value="Administrador Principal">Administrador Principal</option>
+                            <option value="Administrador de Zona">Administrador de Zona</option>
+                            <option value="Supervisor">Supervisor</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="zonaUsuario">Zona principal</label>
+                        <input type="text" id="zonaUsuario" name="zonaUsuario" placeholder="Ej: Invernadero 1" required>
+                    </div>
+
+                    <div class="form-row" style="margin-top: 10px;">
+                        <button type="submit" class="btn-add">
+                            <i class="fas fa-save"></i> Guardar Administrador
+                        </button>
+                        <button type="button" class="btn-update" id="btnCancelarUsuario" style="margin-left: 8px;">
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tabla de usuarios (solo roles administrativos) -->
+            <div class="card">
+                <div class="card-header">Lista de Usuarios Administradores</div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Rol</th>
+                            <th>Zona Principal</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaUsuariosBody">
+                        <tr>
+                            <td>U-001</td>
+                            <td>Carlos Pérez</td>
+                            <td>carlos.p@ejemplo.com</td>
+                            <td>Administrador Principal</td>
+                            <td>Laboratorio Central</td>
+                            <td>
+                                <button class="btn-update">Editar</button>
+                                <button class="btn-update" style="background-color: var(--color-danger);">Bloquear</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>U-002</td>
+                            <td>Elena Ramírez</td>
+                            <td>e.ramirez@ejemplo.com</td>
+                            <td>Administrador de Zona</td>
+                            <td>Almacén de Químicos</td>
+                            <td>
+                                <button class="btn-update">Editar</button>
+                                <button class="btn-update" style="background-color: var(--color-danger);">Bloquear</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- JS para gestionar el formulario de admins -->
+    <script>
+        const btnMostrarFormUsuario = document.getElementById('btnMostrarFormUsuario');
+        const cardFormUsuario = document.getElementById('cardFormUsuario');
+        const btnCancelarUsuario = document.getElementById('btnCancelarUsuario');
+        const formUsuario = document.getElementById('formUsuario');
+        const tablaUsuariosBody = document.getElementById('tablaUsuariosBody');
+
+        // Generar el siguiente ID: U-003, U-004...
+        function generarNuevoIdUsuario() {
+            const filas = tablaUsuariosBody.querySelectorAll('tr');
+            if (filas.length === 0) return 'U-001';
+
+            const ultimaFila = filas[filas.length - 1];
+            const ultimoId = ultimaFila.children[0].textContent.trim(); // "U-002"
+            const numero = parseInt(ultimoId.split('-')[1], 10) + 1;
+            return 'U-' + String(numero).padStart(3, '0');
+        }
+
+        // Mostrar / ocultar formulario
+        btnMostrarFormUsuario.addEventListener('click', () => {
+            const visible = cardFormUsuario.style.display === 'block';
+            cardFormUsuario.style.display = visible ? 'none' : 'block';
+            btnMostrarFormUsuario.innerHTML = visible
+                ? '<i class="fas fa-user-shield"></i> Crear Nuevo Administrador'
+                : '<i class="fas fa-times"></i> Cancelar Registro';
+
+            if (!visible) {
+                document.getElementById('nombreUsuario').focus();
+            }
+        });
+
+        btnCancelarUsuario.addEventListener('click', () => {
+            cardFormUsuario.style.display = 'none';
+            btnMostrarFormUsuario.innerHTML = '<i class="fas fa-user-shield"></i> Crear Nuevo Administrador';
+            formUsuario.reset();
+        });
+
+        // Guardar administrador y agregar fila
+        formUsuario.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const nombre = document.getElementById('nombreUsuario').value.trim();
+            const correo = document.getElementById('correoUsuario').value.trim();
+            const rol = document.getElementById('rolUsuario').value;
+            const zona = document.getElementById('zonaUsuario').value.trim();
+
+            if (!nombre || !correo || !rol || !zona) {
+                alert('Por favor completa todos los campos.');
+                return;
+            }
+
+            const nuevoId = generarNuevoIdUsuario();
+
+            const fila = document.createElement('tr');
+            fila.innerHTML = `
+                <td>${nuevoId}</td>
+                <td>${nombre}</td>
+                <td>${correo}</td>
+                <td>${rol}</td>
+                <td>${zona}</td>
+                <td>
+                    <button class="btn-update">Editar</button>
+                    <button class="btn-update" style="background-color: var(--color-danger);">Bloquear</button>
+                </td>
+            `;
+
+            tablaUsuariosBody.appendChild(fila);
+
+            alert('Administrador registrado correctamente.');
+
+            formUsuario.reset();
+            cardFormUsuario.style.display = 'none';
+            btnMostrarFormUsuario.innerHTML = '<i class="fas fa-user-shield"></i> Crear Nuevo Administrador';
+        });
+    </script>
+</body>
+</html>
